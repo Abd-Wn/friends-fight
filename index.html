@@ -489,8 +489,11 @@
     lastPhraseAt=now; phraseText=p1.phrase; phraseUntil=now+1600;
     try {
       const u=new SpeechSynthesisUtterance(p1.phrase);
-      u.lang='ar-SA'; u.rate=1.05; u.pitch=.9+((selectedPlayer||0)%5)*.08; u.volume=1;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      u.lang='ar-SA';
+      const av=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));
+      if(av) u.voice=av;
+      u.rate=1.05; u.pitch=.9+((selectedPlayer||0)%5)*.08; u.volume=1;
+      speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u);
     } catch(e) {}
   }
 
@@ -854,6 +857,7 @@
         return;
       }
       touch.add(key);
+      if ((key==='punch'||key==='kick') && running && !finished && Math.abs(p1.x-p2.x)<170) sayPhrase(performance.now());
       if (key==='block') { clearTimeout(blockHoldTimer); blockHoldTimer=setTimeout(()=>{ if(running && !finished && p1.energy>=100) useSpecial(p1,p2,performance.now()); },500); }
       if (!running && selectedPlayer!==null && selectedOpponent!==null) running=true;
     };

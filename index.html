@@ -243,7 +243,7 @@
 </head>
 <body>
 <main class="console">
-  <div class="consoleTop"><span class="led"></span><span>FRIENDS FIGHT</span><span class="consoleDots">● ● ●</span></div>
+  <div class="consoleTop"><span class="led"></span><span>FRIENDS FIGHT v11</span><span class="consoleDots">● ● ●</span></div>
 <div class="wrap">
   <h1>قتال الرفقات</h1>
 
@@ -502,10 +502,25 @@
       }
     } catch(e) {}
   }
+  const PHRASE_TEXT={0:'أنا هاني مو حيالله!',5:'إبراهيم ارحمني!',6:'تملي معاك!'};
   let phraseText='', phraseUntil=0, lastPhraseAt=0;
+  let voicesPreloaded=false;
+  function preloadVoices(){
+    if(voicesPreloaded) return; voicesPreloaded=true;
+    try{
+      audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      Object.keys(VOICE_CLIPS).forEach(k=>{
+        const idx=+k; if(voiceBuffers[idx]) return;
+        const bin=atob(VOICE_CLIPS[idx].split(',')[1]); const bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+        audioCtx.decodeAudioData(bytes.buffer,buf=>{voiceBuffers[idx]=buf;},()=>{});
+      });
+    }catch(e){}
+  }
   function sayPhrase(now) {
     if (!p1.phrase || now-lastPhraseAt<1800) return;
-    lastPhraseAt=now; phraseText=p1.phrase; phraseUntil=now+1500;
+    lastPhraseAt=now; phraseText=PHRASE_TEXT[selectedPlayer]||p1.phrase; phraseUntil=now+1500;
     if (VOICE_CLIPS[selectedPlayer]) { playVoiceClip(selectedPlayer); return; }
     try {
       const u=new SpeechSynthesisUtterance(p1.phrase);
@@ -877,6 +892,7 @@
         return;
       }
       touch.add(key);
+      preloadVoices();
       if ((key==='punch'||key==='kick') && running && !finished && Math.abs(p1.x-p2.x)<170) sayPhrase(performance.now());
       if (key==='block') { clearTimeout(blockHoldTimer); blockHoldTimer=setTimeout(()=>{ if(running && !finished && p1.energy>=100) useSpecial(p1,p2,performance.now()); },500); }
       if (!running && selectedPlayer!==null && selectedOpponent!==null) running=true;

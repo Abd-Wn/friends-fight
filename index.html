@@ -246,7 +246,7 @@
 </head>
 <body>
 <main class="console">
-  <div class="consoleTop"><span class="led"></span><span>MANAWASHAT v18</span><span class="consoleDots">● ● ●</span></div>
+  <div class="consoleTop"><span class="led"></span><span>MANAWASHAT v19</span><span class="consoleDots">● ● ●</span></div>
 <div class="wrap">
   <h1>مناوشات</h1>
 
@@ -498,7 +498,7 @@
     try {
       audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
       if (audioCtx.state==='suspended') audioCtx.resume();
-      const start=()=>{ if(performance.now()<voiceBusyUntil) return; const src=audioCtx.createBufferSource(); currentVoiceSource=src; src.buffer=voiceBuffers[idx]; voiceBusyUntil=performance.now()+voiceBuffers[idx].duration*1000; const g=audioCtx.createGain(); g.gain.value=1; src.connect(g); g.connect(audioCtx.destination); src.start(); };
+      const start=()=>{ if(currentVoiceSource){try{currentVoiceSource.stop();}catch(e){}} const src=audioCtx.createBufferSource(); currentVoiceSource=src; src.buffer=voiceBuffers[idx]; const g=audioCtx.createGain(); g.gain.value=1; src.connect(g); g.connect(audioCtx.destination); src.start(); };
       if (voiceBuffers[idx]) start();
       else {
         const bin=atob(VOICE_CLIPS[idx].split(',')[1]); const bytes=new Uint8Array(bin.length);
@@ -524,7 +524,7 @@
     }catch(e){}
   }
   function sayPhrase(now) {
-    if (!p1.phrase || now<voiceBusyUntil) return;
+    if (!p1.phrase || now-lastPhraseAt<700) return;
     lastPhraseAt=now; phraseText=PHRASE_TEXT[selectedPlayer]||p1.phrase; phraseUntil=now+1500;
     if (VOICE_CLIPS[selectedPlayer]) { playVoiceClip(selectedPlayer); return; }
     try {

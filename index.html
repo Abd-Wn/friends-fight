@@ -242,17 +242,23 @@
   .selectTitle,.consoleTop,.timer{font-family:'Changa',Arial,sans-serif!important;font-weight:800;letter-spacing:.5px}
   .fightBtn{font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.45)}
   .hud .name{font-size:20px;font-weight:800}
+
+  .exitBtn{position:absolute;top:122px;left:50%;transform:translateX(-50%);z-index:6;display:none;
+    background:rgba(17,24,39,.82);color:#fff;border:2px solid rgba(255,255,255,.65);border-radius:999px;
+    padding:5px 16px;font-size:15px;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+  .exitBtn:active{transform:translateX(-50%) translateY(2px)}
 </style>
 </head>
 <body>
 <main class="console">
-  <div class="consoleTop"><span class="led"></span><span>MANAWASHAT v19</span><span class="consoleDots">● ● ●</span></div>
+  <div class="consoleTop"><span class="led"></span><span>MANAWASHAT v20</span><span class="consoleDots">● ● ●</span></div>
 <div class="wrap">
   <h1>مناوشات</h1>
 
 
   <div class="stage">
-    <canvas id="game" width="960" height="540" aria-label="لعبة قتال واحد ضد واحد"></canvas>
+    <canvas id="game" width="960" height="540" aria-label="لعبة مناوشات واحد ضد واحد"></canvas>
+    <button class="exitBtn" id="exitBtn" type="button">🏠 القائمة</button>
   <div class="hud">
     <div class="fighterHud"><div class="name" id="name1Hud">اللاعب الأول</div><div class="bar"><div class="hp" id="hp1"></div></div><div class="energyBar"><div class="energy" id="energy1"></div></div></div>
     <div class="timer" id="timer">60</div>
@@ -389,7 +395,7 @@
     }
     selectedOpponent=index; applyCharacter(p2,characters[index]); syncNames(); renderRoster(); sound(760,.09,'triangle',.045);
     setTimeout(() => {
-      $('selectOverlay').classList.add('hidden'); document.querySelector('.punchBtn').textContent='لكمة'; document.querySelector('.kickBtn').textContent='رفسة';
+      $('selectOverlay').classList.add('hidden'); $('exitBtn').style.display='block'; document.querySelector('.punchBtn').textContent='لكمة'; document.querySelector('.kickBtn').textContent='رفسة';
       reset(false); running=true; banner='قاتل!'; bannerUntil=performance.now()+800;
       $('startBtn').textContent='القتال شغال';
     }, 280);
@@ -411,9 +417,10 @@
 
   function showCharacterSelect() {
     running=false; selectedPlayer=null; selectedOpponent=null; cursorIndex=0;
-    $('selectOverlay').classList.remove('hidden'); renderRoster();
+    $('selectOverlay').classList.remove('hidden'); $('exitBtn').style.display='none'; renderRoster();
     $('startBtn').textContent='اختر الشخصيات أولاً';
   }
+  $('exitBtn').addEventListener('click',()=>{ if(currentVoiceSource){try{currentVoiceSource.stop();}catch(e){}} finished=false; showCharacterSelect(); });
   renderRoster();
 
   function reset(keepWins = false) {
